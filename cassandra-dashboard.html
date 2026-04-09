@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Cassandra" />
+  <title>Cassandra</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --dark: #131313;
+      --card: #1a1a1a;
+      --card2: #1f1f1f;
+      --gold: #c9a84c;
+      --gold-light: #e8c96a;
+      --gold-dim: #8a6f2e;
+      --cream: #f0e9d6;
+      --text: #e8dfc8;
+      --muted: #6b6b6b;
+      --border: rgba(201,168,76,0.2);
+    }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; }
+
+    .gold-text {
+      background: linear-gradient(135deg, #c9a84c, #f5e09a, #c9a84c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .gold-line {
+      width: 40px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      margin: 8px auto;
+    }
+
+    .app { max-width: 680px; margin: 0 auto; padding: 24px 16px 40px; }
+
+    /* Header */
+    .header { text-align: center; padding: 32px 0 24px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+    .header-date { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+    .header h1 { font-size: 2.4rem; font-weight: 300; letter-spacing: 0.08em; color: var(--cream); }
+    .header-sub { font-size: 0.7rem; letter-spacing: 0.15em; color: var(--muted); margin-top: 6px; text-transform: uppercase; }
+
+    /* Stats */
+    .stats { display: flex; gap: 1px; margin-bottom: 28px; background: var(--border); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+    .stat { flex: 1; background: var(--card); padding: 14px 8px; text-align: center; }
+    .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 300; background: linear-gradient(135deg, #c9a84c, #f5e09a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-label { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+
+    /* Tab nav */
+    .tab-nav { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 24px; overflow-x: auto; scrollbar-width: none; }
+    .tab-nav::-webkit-scrollbar { display: none; }
+    .tab-btn { flex-shrink: 0; padding: 10px 16px; background: none; border: none; color: var(--muted); font-family: 'Montserrat', sans-serif; font-size: 0.65rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; border-bottom: 1px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
+    .tab-btn:hover { color: var(--gold); }
+    .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* Cards */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 2px; padding: 22px; margin-bottom: 16px; }
+    .card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 400; letter-spacing: 0.08em; color: var(--cream); margin-bottom: 6px; }
+    .card-divider { width: 100%; height: 1px; background: var(--border); margin: 14px 0; }
+
+    /* Quote / Scripture */
+    .quote-block { text-align: center; padding: 8px 0; }
+    .quote-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+    .quote-text { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 300; font-style: italic; color: var(--cream); line-height: 1.7; }
+    .quote-ref { font-size: 0.65rem; letter-spacing: 0.15em; color: var(--gold); margin-top: 12px; text-transform: uppercase; }
+
+    /* Song */
+    .song-block { display: flex; align-items: center; gap: 16px; }
+    .song-icon { width: 48px; height: 48px; border: 1px solid var(--gold); border-radius: 2px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; background: var(--card2); color: var(--gold); }
+    .song-info { flex: 1; }
+    .song-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--cream); }
+    .song-artist { font-size: 0.7rem; letter-spacing: 0.1em; color: var(--muted); margin-top: 2px; text-transform: uppercase; }
+    .song-vibe { font-size: 0.7rem; color: var(--gold); margin-top: 5px; font-style: italic; }
+    .song-link { display: inline-block; margin-top: 10px; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); text-decoration: none; border: 1px solid var(--gold-dim); padding: 5px 12px; border-radius: 1px; transition: all 0.2s; }
+    .song-link:hover { background: var(--gold); color: var(--black); }
+
+    /* Inputs */
+    input[type=text], textarea {
+      width: 100%; background: var(--dark); border: 1px solid var(--border); border-radius: 2px;
+      padding: 10px 14px; color: var(--text); font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem; font-weight: 300; outline: none; transition: border-color 0.2s;
+    }
+    input[type=text]:focus, textarea:focus { border-color: var(--gold); }
+    input[type=text]::placeholder, textarea::placeholder { color: var(--muted); }
+    .input-row { display: flex; gap: 8px; margin-bottom: 14px; }
+
+    .btn-gold { background: linear-gradient(135deg, #c9a84c, #e8c96a); color: var(--black); border: none; border-radius: 2px; padding: 10px 16px; font-family: 'Montserrat', sans-serif; font-size: 0.75rem; font-weight: 600; cursor: pointer; letter-spacing: 0.05em; white-space: nowrap; transition: opacity 0.15s; flex-shrink: 0; }
+    .btn-gold:hover { opacity: 0.88; }
+
+    /* Todo */
+    .todo-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .todo-item:last-child { border-bottom: none; }
+    .todo-check { width: 18px; height: 18px; border: 1px solid var(--gold-dim); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 1px; font-size: 0.65rem; color: var(--black); transition: all 0.2s; }
+    .todo-check.done { background: var(--gold); border-color: var(--gold); }
+    .todo-text { flex: 1; font-size: 0.8rem; font-weight: 300; color: var(--text); }
+    .todo-text.done { text-decoration: line-through; color: var(--muted); }
+    .todo-del { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 0.75rem; padding: 4px; opacity: 0; transition: opacity 0.2s; }
+    .todo-item:hover .todo-del { opacity: 1; }
+    .todo-del:hover { color: #ef4444; }
+
+    /* Habits */
+    .habit-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .habit-item:last-child { border-bottom: none; }
+    .habit-check { width: 22px; height: 22px; border: 1px solid var(--gold-dim); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 1px; font-size: 0.7rem; color: var(--black); transition: all 0.2s; }
+    .habit-check.done { background: linear-gradient(135deg, #c9a84c, #e8c96a); border-color: var(--gold); }
+    .habit-name { flex: 1; font-size: 0.8rem; font-weight: 300; color: var(--text); }
+    .habit-name.done { text-decoration: line-through; color: var(--muted); }
+    .habit-del { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 0.75rem; padding: 4px; opacity: 0; transition: opacity 0.2s; }
+    .habit-item:hover .habit-del { opacity: 1; }
+    .habit-del:hover { color: #ef4444; }
+
+    .progress-bar { height: 2px; background: #2a2a2a; border-radius: 99px; margin-bottom: 16px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(to right, #c9a84c, #f5e09a); border-radius: 99px; transition: width 0.4s ease; }
+
+    /* Journal */
+    textarea { resize: vertical; min-height: 140px; line-height: 1.7; }
+    .note-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .note-count { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.05em; }
+    .saved-entry { margin-top: 14px; padding: 14px; border: 1px solid var(--border); border-radius: 2px; background: var(--dark); }
+    .saved-entry-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+    .saved-entry-text { font-size: 0.8rem; color: var(--muted); line-height: 1.7; }
+
+    /* Calendar */
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .cal-month { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 400; letter-spacing: 0.08em; color: var(--cream); }
+    .cal-nav { background: none; border: 1px solid var(--border); color: var(--gold); width: 28px; height: 28px; border-radius: 1px; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .cal-nav:hover { background: var(--gold); color: var(--black); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+    .cal-day-label { text-align: center; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 6px 0; }
+    .cal-day { text-align: center; padding: 7px 2px; border-radius: 1px; cursor: pointer; font-size: 0.75rem; min-height: 40px; display: flex; flex-direction: column; align-items: center; background: none; border: 1px solid transparent; color: var(--text); font-family: 'Montserrat', sans-serif; font-weight: 300; transition: all 0.15s; width: 100%; }
+    .cal-day:hover { border-color: var(--gold-dim); }
+    .cal-day.today { background: linear-gradient(135deg, #c9a84c, #e8c96a); color: var(--black); font-weight: 600; }
+    .cal-day.selected { border-color: var(--gold); }
+    .cal-evt { font-size: 0.5rem; background: rgba(201,168,76,0.15); color: var(--gold); border-radius: 1px; padding: 1px 3px; margin-top: 2px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+    .event-panel { margin-top: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 2px; background: var(--dark); }
+    .event-panel-date { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--gold); margin-bottom: 10px; letter-spacing: 0.05em; }
+    .event-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+    .event-bullet { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+    .event-name { flex: 1; font-size: 0.8rem; font-weight: 300; color: var(--text); }
+    .event-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.7rem; }
+    .event-del:hover { color: #ef4444; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .glance-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    .glance-item:last-child { border-bottom: none; }
+    .glance-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+    .glance-text { font-size: 0.8rem; font-weight: 300; color: var(--text); }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    const DAYS_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+    const scriptures = [
+      { verse: "I can do all things through Christ who strengthens me.", ref: "Philippians 4:13" },
+      { verse: "The Lord is my shepherd; I shall not want.", ref: "Psalm 23:1" },
+      { verse: "Trust in the Lord with all your heart and lean not on your own understanding.", ref: "Proverbs 3:5" },
+      { verse: "Be still and know that I am God.", ref: "Psalm 46:10" },
+      { verse: "For I know the plans I have for you, declares the Lord — plans to prosper you.", ref: "Jeremiah 29:11" },
+      { verse: "She is clothed with strength and dignity; she can laugh at the days to come.", ref: "Proverbs 31:25" },
+      { verse: "The Lord your God is with you, the Mighty Warrior who saves.", ref: "Zephaniah 3:17" },
+    ];
+
+    const quotes = [
+      "You are enough. You have always been enough.",
+      "She remembered who she was and the game changed.",
+      "Elegance is not about being noticed, it's about being remembered.",
+      "Bloom where you are planted.",
+      "Do something today your future self will thank you for.",
+      "A queen is not afraid to fail. Failure is a stepping stone to greatness.",
+      "You were made for more than you can imagine.",
+    ];
+
+    const songs = [
+      { title: "Golden", artist: "Jill Scott", vibe: "Your energy today — pure gold.", query: "Jill+Scott+Golden" },
+      { title: "I Am Not My Hair", artist: "India.Arie", vibe: "Walk in your full identity today.", query: "India+Arie+I+Am+Not+My+Hair" },
+      { title: "Brown Skin Girl", artist: "Beyoncé", vibe: "Celebrate every part of you.", query: "Beyonce+Brown+Skin+Girl" },
+      { title: "Rise Up", artist: "Andra Day", vibe: "You will rise, always.", query: "Andra+Day+Rise+Up" },
+      { title: "Superwoman", artist: "Alicia Keys", vibe: "You carry it all with grace.", query: "Alicia+Keys+Superwoman" },
+      { title: "Freedom", artist: "Beyoncé ft. Kendrick Lamar", vibe: "Move like you were born free.", query: "Beyonce+Freedom+Kendrick" },
+      { title: "Worth It", artist: "India.Arie", vibe: "You are more than enough.", query: "India+Arie+Worth+It" },
+    ];
+
+    function load(key, def) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch { return def; }
+    }
+    function save(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function Dashboard() {
+      const today = new Date();
+      const di = today.getDay() % scriptures.length;
+      const song = songs[di];
+
+      const [tab, setTab] = useState("home");
+
+      const [todos, setTodos] = useState(() => load("cas_todos", [
+        { id: 1, text: "Start my morning routine", done: false },
+        { id: 2, text: "Review my schedule", done: false },
+        { id: 3, text: "Do something kind today", done: false },
+      ]));
+      const [newTodo, setNewTodo] = useState("");
+
+      const [habits, setHabits] = useState(() => load("cas_habits", [
+        { id: 1, name: "Morning prayer 🙏", checked: false },
+        { id: 2, name: "Drink water 💧", checked: false },
+        { id: 3, name: "Move my body 🏃‍♀️", checked: false },
+        { id: 4, name: "Read or journal 📖", checked: false },
+        { id: 5, name: "Gratitude moment ✨", checked: false },
+      ]));
+      const [newHabit, setNewHabit] = useState("");
+
+      const [note, setNote] = useState(() => load("cas_note", ""));
+      const [savedNote, setSavedNote] = useState(() => load("cas_savedNote", ""));
+      const [noteSaved, setNoteSaved] = useState(false);
+
+      const [calMonth, setCalMonth] = useState(today.getMonth());
+      const [calYear, setCalYear] = useState(today.getFullYear());
+      const [events, setEvents] = useState(() => load("cas_events", {}));
+      const [selectedDay, setSelectedDay] = useState(null);
+      const [eventInput, setEventInput] = useState("");
+
+      useEffect(() => save("cas_todos", todos), [todos]);
+      useEffect(() => save("cas_habits", habits), [habits]);
+      useEffect(() => save("cas_note", note), [note]);
+      useEffect(() => save("cas_savedNote", savedNote), [savedNote]);
+      useEffect(() => save("cas_events", events), [events]);
+
+      const addTodo = () => { if (!newTodo.trim()) return; setTodos([...todos, { id: Date.now(), text: newTodo.trim(), done: false }]); setNewTodo(""); };
+      const toggleTodo = id => setTodos(todos.map(t => t.id===id ? {...t, done:!t.done} : t));
+      const deleteTodo = id => setTodos(todos.filter(t => t.id!==id));
+
+      const addHabit = () => { if (!newHabit.trim()) return; setHabits([...habits, { id: Date.now(), name: newHabit.trim(), checked: false }]); setNewHabit(""); };
+      const toggleHabit = id => setHabits(habits.map(h => h.id===id ? {...h, checked:!h.checked} : h));
+      const deleteHabit = id => setHabits(habits.filter(h => h.id!==id));
+
+      const saveNote = () => { setSavedNote(note); setNoteSaved(true); setTimeout(() => setNoteSaved(false), 2000); };
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+      const prevMonth = () => { if(calMonth===0){setCalMonth(11);setCalYear(calYear-1);}else setCalMonth(calMonth-1); };
+      const nextMonth = () => { if(calMonth===11){setCalMonth(0);setCalYear(calYear+1);}else setCalMonth(calMonth+1); };
+      const calKey = d => `${calYear}-${calMonth}-${d}`;
+      const getEvents = d => events[calKey(d)] || [];
+      const addEvent = day => {
+        if (!eventInput.trim()) return;
+        const k = calKey(day);
+        setEvents({...events, [k]: [...(events[k]||[]), eventInput.trim()]});
+        setEventInput("");
+      };
+      const removeEvent = (day, idx) => {
+        const k = calKey(day);
+        setEvents({...events, [k]: (events[k]||[]).filter((_,i)=>i!==idx)});
+      };
+
+      const habitsCompleted = habits.filter(h=>h.checked).length;
+      const todosCompleted = todos.filter(t=>t.done).length;
+      const totalItems = todos.length + habits.length;
+      const pct = totalItems ? Math.round(((todosCompleted+habitsCompleted)/totalItems)*100) : 0;
+
+      const tabs = [
+        { id: "home", label: "Home" },
+        { id: "todos", label: "Tasks" },
+        { id: "habits", label: "Habits" },
+        { id: "journal", label: "Journal" },
+        { id: "calendar", label: "Calendar" },
+      ];
+
+      return (
+        <div className="app">
+          <div className="header">
+            <div className="header-date">{DAYS[today.getDay()]} · {MONTHS[today.getMonth()]} {today.getDate()}, {today.getFullYear()}</div>
+            <h1 className="gold-text">Cassandra</h1>
+            <div className="header-sub">Your personal sanctuary</div>
+          </div>
+
+          <div className="stats">
+            <div className="stat">
+              <div className="stat-num">{todosCompleted}<span style={{fontSize:"0.9rem",opacity:0.5}}>/{todos.length}</span></div>
+              <div className="stat-label">Tasks</div>
+            </div>
+            <div className="stat">
+              <div className="stat-num">{habitsCompleted}<span style={{fontSize:"0.9rem",opacity:0.5}}>/{habits.length}</span></div>
+              <div className="stat-label">Habits</div>
+            </div>
+            <div className="stat">
+              <div className="stat-num">{pct}<span style={{fontSize:"0.9rem",opacity:0.5}}>%</span></div>
+              <div className="stat-label">Complete</div>
+            </div>
+          </div>
+
+          <div className="tab-nav">
+            {tabs.map(t => (
+              <button key={t.id} className={`tab-btn ${tab===t.id?"active":""}`} onClick={()=>setTab(t.id)}>{t.label}</button>
+            ))}
+          </div>
+
+          {/* HOME */}
+          <div className={`panel ${tab==="home"?"active":""}`}>
+            <div className="card">
+              <div className="quote-block">
+                <div className="quote-label">Scripture of the Day</div>
+                <div className="gold-line"/>
+                <div className="quote-text">"{scriptures[di].verse}"</div>
+                <div className="quote-ref">— {scriptures[di].ref}</div>
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="quote-block">
+                <div className="quote-label">Daily Affirmation</div>
+                <div className="gold-line"/>
+                <div className="quote-text" style={{fontSize:"1.1rem"}}>"{quotes[di]}"</div>
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="card-title" style={{marginBottom:14}}>Song of the Day</div>
+              <div className="song-block">
+                <div className="song-icon">♪</div>
+                <div className="song-info">
+                  <div className="song-title">{song.title}</div>
+                  <div className="song-artist">{song.artist}</div>
+                  <div className="song-vibe">{song.vibe}</div>
+                  <a className="song-link" href={`https://www.youtube.com/results?search_query=${song.query}`} target="_blank" rel="noopener noreferrer">Listen on YouTube →</a>
+                </div>
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="card-title" style={{marginBottom:12}}>Today at a Glance</div>
+              {todos.filter(t=>!t.done).length === 0
+                ? <div style={{fontSize:"0.8rem",color:"var(--muted)",fontStyle:"italic"}}>All tasks complete — beautifully done.</div>
+                : todos.filter(t=>!t.done).slice(0,4).map(t=>(
+                    <div key={t.id} className="glance-item">
+                      <div className="glance-dot"/>
+                      <div className="glance-text">{t.text}</div>
+                    </div>
+                  ))
+              }
+            </div>
+          </div>
+
+          {/* TASKS */}
+          <div className={`panel ${tab==="todos"?"active":""}`}>
+            <div className="card">
+              <div className="card-title" style={{marginBottom:16}}>Task List</div>
+              <div className="input-row">
+                <input type="text" placeholder="Add a new task..." value={newTodo} onChange={e=>setNewTodo(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addTodo()} />
+                <button className="btn-gold" onClick={addTodo}>Add</button>
+              </div>
+              {todos.length === 0 && <div style={{textAlign:"center",color:"var(--muted)",fontSize:"0.8rem",padding:"20px 0",fontStyle:"italic"}}>Nothing on your list — enjoy the freedom.</div>}
+              {todos.map(t=>(
+                <div key={t.id} className="todo-item">
+                  <button className={`todo-check ${t.done?"done":""}`} onClick={()=>toggleTodo(t.id)}>{t.done?"✓":""}</button>
+                  <span className={`todo-text ${t.done?"done":""}`}>{t.text}</span>
+                  <button className="todo-del" onClick={()=>deleteTodo(t.id)}>✕</button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* HABITS */}
+          <div className={`panel ${tab==="habits"?"active":""}`}>
+            <div className="card">
+              <div className="card-title" style={{marginBottom:10}}>Daily Rituals</div>
+              <div className="progress-bar">
+                <div className="progress-fill" style={{width:`${habits.length?(habitsCompleted/habits.length)*100:0}%`}}/>
+              </div>
+              <div style={{fontSize:"0.65rem",letterSpacing:"0.1em",color:"var(--muted)",textTransform:"uppercase",marginBottom:16}}>{habitsCompleted} of {habits.length} complete</div>
+              {habits.map(h=>(
+                <div key={h.id} className="habit-item">
+                  <button className={`habit-check ${h.checked?"done":""}`} onClick={()=>toggleHabit(h.id)}>{h.checked?"✓":""}</button>
+                  <span className={`habit-name ${h.checked?"done":""}`}>{h.name}</span>
+                  <button className="habit-del" onClick={()=>deleteHabit(h.id)}>✕</button>
+                </div>
+              ))}
+              <div className="card-divider"/>
+              <div className="input-row" style={{marginBottom:0}}>
+                <input type="text" placeholder="Add a new ritual..." value={newHabit} onChange={e=>setNewHabit(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addHabit()} />
+                <button className="btn-gold" onClick={addHabit}>Add</button>
+              </div>
+            </div>
+          </div>
+
+          {/* JOURNAL */}
+          <div className={`panel ${tab==="journal"?"active":""}`}>
+            <div className="card">
+              <div className="card-title" style={{marginBottom:6}}>My Journal</div>
+              <div style={{fontSize:"0.65rem",color:"var(--muted)",marginBottom:14,fontStyle:"italic"}}>A space for your thoughts, prayers, and reflections.</div>
+              <textarea placeholder="What's on your heart today..." value={note} onChange={e=>setNote(e.target.value)} />
+              <div className="note-meta">
+                <span className="note-count">{note.length} characters</span>
+                <button className="btn-gold" style={{padding:"8px 18px",fontSize:"0.7rem"}} onClick={saveNote}>
+                  {noteSaved ? "Saved ✓" : "Save Entry"}
+                </button>
+              </div>
+              {savedNote && (
+                <div className="saved-entry">
+                  <div className="saved-entry-label">Last saved</div>
+                  <div className="saved-entry-text">{savedNote}</div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* CALENDAR */}
+          <div className={`panel ${tab==="calendar"?"active":""}`}>
+            <div className="card">
+              <div className="cal-header">
+                <button className="cal-nav" onClick={prevMonth}>‹</button>
+                <span className="cal-month">{MONTHS[calMonth]} {calYear}</span>
+                <button className="cal-nav" onClick={nextMonth}>›</button>
+              </div>
+              <div className="cal-grid" style={{marginBottom:4}}>
+                {DAYS_SHORT.map(d=><div key={d} className="cal-day-label">{d}</div>)}
+              </div>
+              <div className="cal-grid">
+                {Array.from({length:firstDay}).map((_,i)=><div key={`x${i}`}/>)}
+                {Array.from({length:daysInMonth}).map((_,i)=>{
+                  const day = i+1;
+                  const isToday = day===today.getDate() && calMonth===today.getMonth() && calYear===today.getFullYear();
+                  const evs = getEvents(day);
+                  return (
+                    <button key={day} className={`cal-day ${isToday?"today":""} ${selectedDay===day?"selected":""}`} onClick={()=>setSelectedDay(selectedDay===day?null:day)}>
+                      <span>{day}</span>
+                      {evs.slice(0,1).map((ev,i)=><span key={i} className="cal-evt">{ev}</span>)}
+                      {evs.length>1 && <span style={{fontSize:"0.55rem",color:"var(--gold)"}}>+{evs.length-1}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+              {selectedDay && (
+                <div className="event-panel">
+                  <div className="event-panel-date">{MONTHS[calMonth]} {selectedDay}, {calYear}</div>
+                  {getEvents(selectedDay).length === 0 && <div style={{fontSize:"0.75rem",color:"var(--muted)",fontStyle:"italic",marginBottom:10}}>Nothing scheduled.</div>}
+                  {getEvents(selectedDay).map((ev,idx)=>(
+                    <div key={idx} className="event-row">
+                      <div className="event-bullet"/>
+                      <span className="event-name">{ev}</span>
+                      <button className="event-del" onClick={()=>removeEvent(selectedDay,idx)}>✕</button>
+                    </div>
+                  ))}
+                  <div className="input-row" style={{marginTop:12,marginBottom:0}}>
+                    <input type="text" placeholder="Add an event..." value={eventInput} onChange={e=>setEventInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&addEvent(selectedDay)} />
+                    <button className="btn-gold" onClick={()=>addEvent(selectedDay)}>Add</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div style={{textAlign:"center",color:"var(--muted)",fontSize:"0.6rem",letterSpacing:"0.2em",textTransform:"uppercase",marginTop:32}}>Crafted for Cassandra &nbsp;·&nbsp; {today.getFullYear()}</div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<Dashboard />);
+  </script>
+</body>
+</html>
